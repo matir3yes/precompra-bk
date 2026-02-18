@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Black King - Ingeniería Automotriz Aplicada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --bk-gold: #f59e0b;
+            --bk-black: #000000;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+        }
+
+        .font-brand { font-family: 'Montserrat', sans-serif; }
+        
+        /* Marca de Agua optimizada a 1.8rem */
+        .watermark {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-content: space-around;
+            opacity: 0.04;
+            user-select: none;
+        }
+
+        .watermark span {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            transform: rotate(-25deg);
+            white-space: nowrap;
+            margin: 1.5rem;
+            color: #000;
+        }
+
+        /* Tarjetas y Contenedores */
+        .check-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+            position: relative;
+            z-index: 1;
+        }
+
+        .check-header {
+            background: #000;
+            color: #fff;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 1.5fr 0.5fr 1fr 1.2fr;
+            gap: 12px;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .item-row { grid-template-columns: 1fr; gap: 10px; }
+        }
+
+        /* Botones de Estado */
+        .state-btn {
+            padding: 8px 4px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #64748b;
+        }
+
+        .state-btn.active-ok { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+        .state-btn.active-obs { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+        .state-btn.active-crit { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+        .tag { font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+        .tag-vital { background: #fee2e2; color: #ef4444; }
+        .tag-sec { background: #f1f5f9; color: #64748b; }
+
+        .check-box {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .check-box.active { background: #000; border-color: #000; }
+        .check-box.active::after { content: '✓'; color: white; font-weight: bold; }
+
+        .verdict-panel {
+            background: #000;
+            color: white;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            margin: 2rem 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .signature-section {
+            margin-top: 4rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 3rem;
+        }
+
+        .sig-line {
+            width: 250px;
+            border-top: 2px solid #000;
+            margin-bottom: 0.5rem;
+        }
+
+        @media print { 
+            .no-print { display: none !important; } 
+            .watermark { opacity: 0.08 !important; }
+            body { background-color: white !important; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Marca de Agua Dinámica -->
+    <div class="watermark" id="wm-container"></div>
+
+    <header class="max-w-5xl mx-auto mb-8 text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+        <div>
+            <h1 class="font-brand font-black text-4xl tracking-tighter italic">BLACK KING</h1>
+            <p class="font-brand font-bold text-[10px] tracking-[4px] text-amber-500 uppercase">Ingeniería Automotriz Aplicada</p>
+        </div>
+        <div class="flex gap-2 no-print">
+            <button onclick="window.print()" class="bg-black text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg active:scale-95 transition-transform">Descargar Reporte</button>
+            <button onclick="clearData()" class="bg-red-50 text-red-600 px-4 py-3 rounded-xl font-bold text-xs uppercase shadow-sm">Reset</button>
+        </div>
+    </header>
+
+    <!-- Información del Vehículo -->
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative z-10">
+        <div>
+            <label class="block text-[10px] font-black text-slate-400 uppercase mb-1">Vehículo / Modelo / Año</label>
+            <input type="text" id="v-modelo" oninput="saveData()" placeholder="Ej: Toyota Hilux 2024" class="w-full p-2 bg-slate-50 border-b-2 border-slate-100 outline-none font-bold text-sm">
+        </div>
+        <div>
+            <label class="block text-[10px] font-black text-slate-400 uppercase mb-1">Patente (PPU)</label>
+            <input type="text" id="v-ppu" oninput="saveData()" placeholder="ABCD12" class="w-full p-2 bg-slate-50 border-b-2 border-slate-100 outline-none font-bold text-sm uppercase">
+        </div>
+        <div>
+            <label class="block text-[10px] font-black text-slate-400 uppercase mb-1">Kilometraje (KM)</label>
+            <input type="number" id="v-km" oninput="saveData()" placeholder="0" class="w-full p-2 bg-slate-50 border-b-2 border-slate-100 outline-none font-bold text-sm">
+        </div>
+    </div>
+
+    <div id="checklist-container" class="max-w-5xl mx-auto"></div>
+
+    <!-- Panel de Resultados e Inteligencia de Riesgo -->
+    <div class="max-w-5xl mx-auto verdict-panel">
+        <span class="text-[10px] font-black tracking-[3px] text-amber-500 uppercase">Evaluación Técnica de Viabilidad</span>
+        <div id="verdict-label" class="text-3xl font-black mt-2 uppercase">Pendiente de Revisión</div>
+        <div class="progress-bar">
+            <div id="risk-fill" class="h-full bg-white transition-all duration-700 w-0"></div>
+        </div>
+        <div class="flex justify-between items-center mt-2">
+            <span id="risk-text" class="text-xs font-bold opacity-70 italic">Analizando puntos de control...</span>
+            <span id="crit-fails" class="text-xs font-bold text-red-400 uppercase">Fallas Críticas: 0</span>
+        </div>
+    </div>
+
+    <!-- Pie de Firma e Identidad Profesional -->
+    <footer class="max-w-5xl mx-auto signature-section">
+        <div class="sig-line"></div>
+        <p class="font-brand font-black text-sm uppercase text-slate-800">Matías Reyes Rosales</p>
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-relaxed max-w-xs">
+            Ingeniero en Maquinaria, Vehículos Automotrices <br> y Sistemas Electrónicos
+        </p>
+        <p class="text-[9px] text-slate-400 mt-6 italic">Black King Automotriz - Informe Especializado</p>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'BK_ING_APLICADA_V8';
+        
+        const checklistData = {
+            "01. Motor e Ingeniería Electrónica": [
+                { n: "Fugas de Aceite / Sellos Críticos", w: 3 },
+                { n: "Sistema de Refrigeración (Presión/Estado)", w: 3 },
+                { n: "Ruidos de Motor (Valv/Distribución)", w: 3 },
+                { n: "Turbo / Sistema de Admisión", w: 3 },
+                { n: "Soportes de Motor y Transmisión", w: 1 },
+                { n: "Gestión Electrónica Motor (Sensores)", w: 2 }
+            ],
+            "02. Transmisión y Tren de Fuerza": [
+                { n: "Embrague / Convertidor de Torque", w: 3 },
+                { n: "Pasar Marchas / Solenoides / Sincronía", w: 3 },
+                { n: "Caja de Transferencia (Modos 4x4)", w: 3 },
+                { n: "Diferenciales y Cardanes", w: 2 },
+                { n: "Homocinéticas / Fuelles de Tracción", w: 2 }
+            ],
+            "03. Seguridad y Sistemas de Frenado": [
+                { n: "Discos y Pastillas (Espesor/Cristalizado)", w: 3 },
+                { n: "Líneas, Caliper y Líquido de Freno", w: 3 },
+                { n: "ABS / Control de Tracción y Estabilidad", w: 3 },
+                { n: "Freno de Estacionamiento (Mec/Elec)", w: 2 }
+            ],
+            "04. Suspensión y Dirección": [
+                { n: "Amortiguadores (Fugas/Eficiencia)", w: 2 },
+                { n: "Bujes / Terminales / Rótulas / Axiales", w: 2 },
+                { n: "Caja de Dirección (Hidr/Elec)", w: 3 },
+                { n: "Estabilidad en Marcha (Deriva)", w: 1 }
+            ],
+            "05. Escáner y Sistemas Auxiliares": [
+                { n: "Lectura DTC (Códigos de Falla)", w: 3 },
+                { n: "Estado Airbag y Pretensores (SRS)", w: 3 },
+                { n: "Carga de Alternador y Estado Batería", w: 2 },
+                { n: "Sistema de Luces y Comfort (Body)", w: 1 }
+            ],
+            "06. Estructura y Carrocería": [
+                { n: "Largueros y Puntas de Chasis", w: 3 },
+                { n: "Integridad del Vanomotor y Piso", w: 3 },
+                { n: "Siniestros Previos / Repintado", w: 1 },
+                { n: "Alineación de Paneles y Puertas", w: 1 }
+            ]
+        };
+
+        function init() {
+            // Generar marca de agua
+            const wm = document.getElementById('wm-container');
+            for(let i=0; i<42; i++) {
+                const span = document.createElement('span');
+                span.innerText = 'BLACK KING';
+                wm.appendChild(span);
+            }
+
+            const container = document.getElementById('checklist-container');
+            let sIdx = 0;
+
+            for (const section in checklistData) {
+                const card = document.createElement('div');
+                card.className = 'check-card';
+                card.innerHTML = `
+                    <div class="check-header">
+                        <span class="font-brand font-black text-xs uppercase tracking-widest">${section}</span>
+                        <span id="counter-${sIdx}" class="text-[10px] bg-white/20 px-3 py-1 rounded-full font-bold">0 / ${checklistData[section].length}</span>
+                    </div>
+                    <div id="body-${sIdx}"></div>
+                `;
+                container.appendChild(card);
+
+                const body = document.getElementById(`body-${sIdx}`);
+                checklistData[section].forEach((item, iIdx) => {
+                    const id = `${sIdx}-${iIdx}`;
+                    const row = document.createElement('div');
+                    row.className = 'item-row';
+                    row.dataset.weight = item.w;
+                    row.innerHTML = `
+                        <div class="flex flex-col">
+                            <span class="text-[12px] font-bold text-slate-700">${item.n}</span>
+                            <span class="tag ${item.w === 3 ? 'tag-vital' : 'tag-sec'} w-fit mt-1">${item.w === 3 ? 'VITAL' : 'ESTÁNDAR'}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="check-box" id="check-${id}" onclick="toggleCheck('${id}', ${sIdx})"></div>
+                        </div>
+                        <div class="flex gap-1">
+                            <div class="state-btn flex-1" id="ok-${id}" onclick="setState('${id}', 'ok', ${sIdx})">OK</div>
+                            <div class="state-btn flex-1" id="obs-${id}" onclick="setState('${id}', 'obs', ${sIdx})">OBS</div>
+                            <div class="state-btn flex-1" id="crit-${id}" onclick="setState('${id}', 'crit', ${sIdx})">FALLA</div>
+                        </div>
+                        <div>
+                            <textarea id="note-${id}" oninput="saveData()" placeholder="Hallazgos técnicos..." class="w-full text-[11px] p-2 bg-slate-50 border border-slate-100 rounded-lg outline-none h-12 resize-none"></textarea>
+                        </div>
+                    `;
+                    body.appendChild(row);
+                });
+                sIdx++;
+            }
+            loadData();
+        }
+
+        function toggleCheck(id, sIdx) {
+            document.getElementById(`check-${id}`).classList.toggle('active');
+            updateSectionCounter(sIdx);
+            saveData();
+        }
+
+        function setState(id, type, sIdx) {
+            const btnGroup = document.getElementById(`ok-${id}`).parentElement;
+            btnGroup.querySelectorAll('.state-btn').forEach(b => b.className = 'state-btn flex-1');
+            document.getElementById(`${type}-${id}`).classList.add(`active-${type}`);
+            document.getElementById(`check-${id}`).classList.add('active');
+            updateSectionCounter(sIdx);
+            calculateRisk();
+            saveData();
+        }
+
+        function updateSectionCounter(sIdx) {
+            const section = Object.keys(checklistData)[sIdx];
+            let count = 0;
+            checklistData[section].forEach((_, i) => {
+                if(document.getElementById(`check-${sIdx}-${i}`).classList.contains('active')) count++;
+            });
+            document.getElementById(`counter-${sIdx}`).innerText = `${count} / ${checklistData[section].length}`;
+        }
+
+        function calculateRisk() {
+            let score = 0, totalPossible = 0, critCount = 0;
+            document.querySelectorAll('.item-row').forEach(row => {
+                const w = parseInt(row.dataset.weight);
+                const id = row.querySelector('textarea').id.replace('note-', '');
+                totalPossible += (w * 10);
+                if (document.getElementById(`obs-${id}`).classList.contains('active-obs')) score += (w * 5);
+                else if (document.getElementById(`crit-${id}`).classList.contains('active-crit')) {
+                    score += (w * 10);
+                    if (w === 3) critCount++;
+                }
+            });
+            const ratio = Math.min(Math.round((score / (totalPossible || 1)) * 100), 100);
+            const fill = document.getElementById('risk-fill');
+            const label = document.getElementById('verdict-label');
+            fill.style.width = ratio + '%';
+            document.getElementById('risk-text').innerText = `Índice de Riesgo: ${ratio}%`;
+            document.getElementById('crit-fails').innerText = `Fallas Críticas: ${critCount}`;
+            
+            if (critCount > 0 || ratio > 35) {
+                label.innerText = "NO RECOMENDADO";
+                label.className = "text-3xl font-black mt-2 text-red-500";
+                fill.className = "h-full bg-red-600 transition-all duration-700";
+            } else if (ratio > 12) {
+                label.innerText = "APROBADO CON OBSERVACIONES";
+                label.className = "text-3xl font-black mt-2 text-amber-500";
+                fill.className = "h-full bg-amber-500 transition-all duration-700";
+            } else {
+                label.innerText = "APROBADO PARA COMPRA";
+                label.className = "text-3xl font-black mt-2 text-green-500";
+                fill.className = "h-full bg-green-500 transition-all duration-700";
+            }
+        }
+
+        function saveData() {
+            const data = {
+                v: { m: document.getElementById('v-modelo').value, p: document.getElementById('v-ppu').value, k: document.getElementById('v-km').value },
+                items: {}
+            };
+            document.querySelectorAll('.item-row').forEach(row => {
+                const id = row.querySelector('textarea').id.replace('note-', '');
+                data.items[id] = {
+                    c: document.getElementById(`check-${id}`).classList.contains('active'),
+                    s: document.getElementById(`ok-${id}`).classList.contains('active-ok') ? 'ok' :
+                       document.getElementById(`obs-${id}`).classList.contains('active-obs') ? 'obs' :
+                       document.getElementById(`crit-${id}`).classList.contains('active-crit') ? 'crit' : null,
+                    n: document.getElementById(`note-${id}`).value
+                };
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            document.getElementById('v-modelo').value = data.v.m || '';
+            document.getElementById('v-ppu').value = data.v.p || '';
+            document.getElementById('v-km').value = data.v.k || '';
+            Object.keys(data.items).forEach(id => {
+                const it = data.items[id];
+                if (it.c) document.getElementById(`check-${id}`).classList.add('active');
+                if (it.s) document.getElementById(`${it.s}-${id}`).classList.add(`active-${it.s}`);
+                document.getElementById(`note-${id}`).value = it.n || '';
+            });
+            Object.keys(checklistData).forEach((_, i) => updateSectionCounter(i));
+            calculateRisk();
+        }
+
+        function clearData() {
+            if (confirm("¿Deseas resetear el formulario? Se borrarán todos los datos actuales.")) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
